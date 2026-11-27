@@ -2,14 +2,26 @@ import { Pool } from "pg";
 import { envConfig } from "./env";
 
 export const pool = new Pool({
-  connectionString: envConfig.connection_string
+  connectionString: envConfig.connection_string,
 });
 
-export const initDB = async() => {
+export const initDB = async () => {
   try {
-    await pool.query(``);
-    console.log("Database connected successfully.")
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS users (
+      id SERIAL PRIMARY KEY,
+      name VARCHAR(100) NOT NULL,
+      email VARCHAR(255) UNIQUE NOT NULL,
+      password TEXT NOT NULL,
+      role VARCHAR(25) NOT NULL DEFAULT 'attendee' CHECK(role IN ('attendee', 'organizer')) ,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+
+    `);
+
+    console.log("Database connected successfully.");
   } catch (error) {
-    console.error(error)
+    console.error(error);
   }
-}
+};
