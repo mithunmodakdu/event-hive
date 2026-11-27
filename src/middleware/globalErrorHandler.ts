@@ -1,22 +1,44 @@
 import { NextFunction, Request, Response } from "express";
+import { AppError } from "../utils/AppError";
 
-export const globalErrorHandler = (error: any, req: Request, res: Response, next: NextFunction) => {
-  console.log(error)
-  if(error.code === '23505'){
-     return res.status(409).json({
-      success: false,
-      message: "Your email already registered",
-      error
-    })
+export const globalErrorHandler = (
+  error: any,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  let statusCode = error.statusCode || 500;
+  let message = error.message || "Internal Server Error";
+
+  if (error instanceof AppError) {
+    statusCode = error.statusCode;
+    message = error.message;
+  } else if (error instanceof Error) {
+    message = error.message;
   }
 
-  if(error.code === '23502'){
-     res.status(400).json({
-      success: false,
-      message: "Validation failure",
-      error
-    })
+  if (error.code === "23505") {
+    statusCode = 409;
+    message = "Duplicate value. This email already registered";
+  } else if (error.code === "23503") {
+    statusCode = 400;
+    message = "Invalid reference. Related resource does not exist.";
+  } else if (error.code === "23502") {
+    statusCode = 400;
+    message = "Required field cannot be null.";
+  } else if (error.code === "22P02") {
+    statusCode = 400;
+    message = "Invalid input format.";
+  } else if (error.code === "23514") {
+    statusCode = 400;
+    message = "Input violates a database constraint.";
   }
+
+  res.status(statusCode).json({
+    success: false,
+    message,
+    error,
+  });
 
   next();
-}
+};

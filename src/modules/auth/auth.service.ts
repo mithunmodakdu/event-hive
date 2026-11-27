@@ -1,5 +1,6 @@
 import { pool } from "../../config/db";
 import { envConfig } from "../../config/env";
+import { AppError } from "../../utils/AppError";
 import { IUser } from "./auth.interface";
 import bcrypt from "bcryptjs";
 
@@ -16,6 +17,27 @@ const signUp = async(payload: IUser) => {
   
 }
 
+const login = async(payload: Partial<IUser>) => {
+  const {email, password} = payload;
+
+  const user = await pool.query(`
+    SELECT * FROM users WHERE email = $1
+  `, [email]);
+
+  if(user.rowCount === 0){
+    throw new AppError("Invalid email or password", 401)
+  }
+
+  const isPasswordMatched = await bcrypt.compare(password as string, user.rows[0].password);
+  
+  if(!isPasswordMatched){
+    throw new AppError("Invalid email or password", 401)
+  }
+
+  return user.rows[0];
+}
+
 export const authService = {
-  signUp
+  signUp,
+  login 
 }
