@@ -1,6 +1,7 @@
 import { pool } from "../../config/db";
 import { envConfig } from "../../config/env";
 import { AppError } from "../../utils/AppError";
+import { generateToken } from "../../utils/jwt";
 import { IUser } from "./auth.interface";
 import bcrypt from "bcryptjs";
 
@@ -34,7 +35,23 @@ const login = async(payload: Partial<IUser>) => {
     throw new AppError("Invalid email or password", 401)
   }
 
-  return user.rows[0];
+  const jwtPayload = {
+    id: user.rows[0].id,
+    role: user.rows[0].role,
+  }
+
+  const accessToken = generateToken(jwtPayload, envConfig.jwt_secret, envConfig.jwt_expires_in);
+  console.log(accessToken)
+
+  return {
+    token: accessToken,
+    user: {
+      id: user.rows[0].id,
+      name: user.rows[0].name,
+      email: user.rows[0].email,
+      role: user.rows[0].role
+    }
+  };
 }
 
 export const authService = {
