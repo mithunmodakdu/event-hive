@@ -26,13 +26,13 @@ const login = async(payload: Partial<IUser>) => {
   `, [email]);
 
   if(user.rowCount === 0){
-    throw new AppError("Invalid email or password", 401)
+    throw new AppError(401, "Invalid email or password")
   }
 
   const isPasswordMatched = await bcrypt.compare(password as string, user.rows[0].password);
   
   if(!isPasswordMatched){
-    throw new AppError("Invalid email or password", 401)
+    throw new AppError(401, "Invalid email or password")
   }
 
   const jwtPayload = {
@@ -41,8 +41,7 @@ const login = async(payload: Partial<IUser>) => {
   }
 
   const accessToken = generateToken(jwtPayload, envConfig.jwt_secret, envConfig.jwt_expires_in);
-  console.log(accessToken)
-
+  
   return {
     token: accessToken,
     user: {

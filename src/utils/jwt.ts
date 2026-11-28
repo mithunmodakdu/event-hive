@@ -4,3 +4,8 @@ export const generateToken = (payload: JwtPayload, secret: string, expiresIn: st
   const token = jwt.sign(payload, secret, {expiresIn: expiresIn} as SignOptions);
   return token;
 }
+
+export const verifyToken = (token: string, secret: string) => {
+  const decodedToken = jwt.verify(token, secret);
+  return decodedToken; 
+}

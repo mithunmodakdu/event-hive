@@ -1,8 +1,12 @@
-export type TUserRole = "attendee" | "organizer";
+// export type TUserRole = "attendee" | "organizer";
+export enum EUserRole {
+  attendee = "attendee",
+  organizer= "organizer"
+}
 
 export interface IUser {
   name: string;
   email: string;
   password: string;
-  role?: TUserRole
+  role?: EUserRole
 }
