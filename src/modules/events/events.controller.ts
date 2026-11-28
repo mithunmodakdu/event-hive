@@ -4,7 +4,12 @@ import sendResponse from "../../utils/sendResponse";
 
 const createEvent = async(req: Request, res: Response, next: NextFunction) => {
   try {
-    const result = await eventsService.createEvent(req.body);
+    const payload = {
+      ...req.body,
+      available_seats: req.body.total_seats,
+      organizer_id: req.user?.id
+    }
+    const result = await eventsService.createEvent(payload);
     sendResponse(res, {
       statusCode: 201,
       success: true,
