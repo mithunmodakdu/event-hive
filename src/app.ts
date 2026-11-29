@@ -1,7 +1,7 @@
 import express, { Application, Request, Response } from "express";
 import { authRoute } from "./modules/auth/auth.route";
-import { globalErrorHandler } from "./middleware/globalErrorHandler";
 import { eventsRoute } from "./modules/events/events.route";
+import { globalErrorHandler } from "./middleware/error.middleware";
 
 const app: Application = express();
 

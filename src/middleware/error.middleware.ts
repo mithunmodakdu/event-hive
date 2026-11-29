@@ -1,5 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import { AppError } from "../utils/AppError";
+import { ZodObject } from "zod";
+import path from 'path';
 
 export const globalErrorHandler = (
   error: any,
@@ -7,6 +9,7 @@ export const globalErrorHandler = (
   res: Response,
   next: NextFunction,
 ) => {
+  
   let statusCode = error.statusCode || 500;
   let message = error.message || "Internal Server Error";
 
@@ -34,6 +37,7 @@ export const globalErrorHandler = (
     message = "Input violates a database constraint.";
   }
 
+  console.log(message)
   res.status(statusCode).json({
     success: false,
     message,
@@ -42,3 +46,14 @@ export const globalErrorHandler = (
 
   next();
 };
+
+export const validateRequest = (zodSchema: ZodObject) => {
+  return async(req: Request, res: Response, next: NextFunction) => {
+    try {
+      req.body = await zodSchema.parseAsync(req.body);
+      next();
+    } catch (error) {
+      next(error);
+    }
+  }
+}
