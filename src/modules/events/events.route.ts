@@ -5,9 +5,18 @@ import { createEventZodSchema } from "./events.validation";
 import checkAuth from "../../middleware/auth.middleware";
 import { validateRequest } from "../../middleware/error.middleware";
 
-
 const router = Router();
 
-router.post("/", checkAuth(EUserRole.organizer), validateRequest(createEventZodSchema), eventsController.createEvent);
+router.get(
+  "/",
+  eventsController.getAllEvents
+);
+
+router.post(
+  "/",
+  checkAuth(EUserRole.organizer),
+  validateRequest(createEventZodSchema),
+  eventsController.createEvent,
+);
 
 export const eventsRoute = router;
