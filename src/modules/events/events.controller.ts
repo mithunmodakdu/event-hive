@@ -2,6 +2,20 @@ import { NextFunction, Request, Response } from "express";
 import { eventsService } from "./events.service";
 import sendResponse from "../../utils/sendResponse";
 
+const getSingleEvent = async(req: Request, res: Response, next: NextFunction) =>{
+ try {
+    const result = await eventsService.getSingleEvent(req.params.id as string);
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Event retrieved successfully",
+      data: result
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
 const getAllEvents = async(req: Request, res: Response, next: NextFunction) =>{
  try {
     const result = await eventsService.getAllEvents(req.query.search as string);
@@ -36,6 +50,7 @@ const createEvent = async(req: Request, res: Response, next: NextFunction) => {
 }
 
 export const eventsController = {
+  getSingleEvent,
   getAllEvents,
   createEvent
 }

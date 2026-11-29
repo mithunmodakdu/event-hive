@@ -8,6 +8,11 @@ import { validateRequest } from "../../middleware/error.middleware";
 const router = Router();
 
 router.get(
+  "/:id",
+  eventsController.getSingleEvent
+);
+
+router.get(
   "/",
   eventsController.getAllEvents
 );
