@@ -1,7 +1,13 @@
 import { pool } from "../../config/db";
+import { AppError } from "../../utils/AppError";
 import { IEvent } from "./events.interface";
 
 const getSingleEvent = async (eventId: string) => {
+  
+  if(!/^\d+$/.test(eventId) || Number(eventId) <= 0){
+    throw new AppError(400, "Invalid event Id")
+  }
+
   const event = await pool.query(
     `
     SELECT 
@@ -17,6 +23,10 @@ const getSingleEvent = async (eventId: string) => {
     `,
     [eventId],
   );
+
+  if(event.rowCount === 0){
+    throw new AppError(404, "Event Not Found")
+  }
 
   return event.rows[0];
 };
