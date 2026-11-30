@@ -5,6 +5,16 @@ import { EUserRole } from "../auth/auth.interface";
 
 const router = Router();
 
-router.post("/", checkAuth(EUserRole.attendee, EUserRole.organizer), bookingsController.bookEventTickets);
+router.get(
+  "/",
+  checkAuth(EUserRole.attendee, EUserRole.organizer),
+  bookingsController.getUserBookings
+);
+
+router.post(
+  "/",
+  checkAuth(EUserRole.attendee, EUserRole.organizer),
+  bookingsController.bookEventTickets,
+);
 
 export const bookingsRoute = router;

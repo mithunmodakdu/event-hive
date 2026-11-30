@@ -2,6 +2,26 @@ import { pool } from "../../config/db";
 import { AppError } from "../../utils/AppError";
 import { IBookingPayload } from "./bookings.interface";
 
+const getUserBookings = async(userId: number) =>{
+  const bookings = await pool.query(
+    `
+    SELECT 
+      bookings.id,  
+      json_build_object(
+        'id', events.id,
+        'title', events.title,
+        'date', events.date,
+        'location', events.location
+      ) AS event,
+      bookings.tickets_booked, bookings.total_price, bookings.status, bookings.created_at
+    FROM bookings 
+    INNER JOIN events ON bookings.event_id = events.id
+    WHERE bookings.attendee_id = $1
+    `, [userId]
+  )
+  return bookings.rows;
+}
+
 const bookEventTickets = async (userId: number, payload: IBookingPayload) => {
   const { event_id, tickets_booked } = payload;
   const event = await pool.query(
@@ -48,5 +68,6 @@ const bookEventTickets = async (userId: number, payload: IBookingPayload) => {
 };
 
 export const bookingsService = {
+  getUserBookings,
   bookEventTickets,
 };
