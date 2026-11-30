@@ -17,6 +17,20 @@ const updateEvent = async(req: Request, res: Response, next: NextFunction) =>{
   }
 }
 
+const deleteEvent = async(req: Request, res: Response, next: NextFunction) =>{
+ try {
+    const userId = req.user?.id;
+    await eventsService.deleteEvent(req.params.id as string, userId);
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Event deleted successfully",
+      data: null
+    })
+  } catch (error) {
+    next(error)
+  }
+}
 const getSingleEvent = async(req: Request, res: Response, next: NextFunction) =>{
  try {
     const result = await eventsService.getSingleEvent(req.params.id as string);
@@ -66,6 +80,7 @@ const createEvent = async(req: Request, res: Response, next: NextFunction) => {
 
 export const eventsController = {
   updateEvent,
+  deleteEvent,
   getSingleEvent,
   getAllEvents,
   createEvent

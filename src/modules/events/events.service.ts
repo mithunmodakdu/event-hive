@@ -79,6 +79,36 @@ const updateEvent = async (eventId: string, userId: number, payload: Partial<IEv
   return event.rows[0];
 };
 
+const deleteEvent = async (eventId: string, userId: string) => {
+  
+  const eventResult = await pool.query(
+    `SELECT * FROM events WHERE id = $1`, [eventId]
+  )
+  
+  if(eventResult.rowCount === 0){
+    throw new AppError(400, "Event does not exist")
+  }
+  const event = eventResult.rows[0];
+
+  if(event.organizer_id !== userId){
+    throw new AppError(403, "You are not owner of the event. So its forbidden to delete.")
+  }
+
+  const confirmedBookingResult = await pool.query(
+    `SELECT * FROM bookings
+    WHERE event_id = $1 AND status = 'confirmed'
+    `, [event.id]
+  )
+  
+  if(confirmedBookingResult.rowCount !== 0){
+    throw new AppError(400, "Event has confirmed bookings. So can not delete it")
+  }
+
+  await pool.query(
+    `DELETE FROM events WHERE id = $1`, [eventId]
+  )
+};
+
 const getSingleEvent = async (eventId: string) => {
   
   if(!/^\d+$/.test(eventId) || Number(eventId) <= 0){
@@ -170,6 +200,7 @@ const createEvent = async (payload: IEvent) => {
 
 export const eventsService = {
   updateEvent,
+  deleteEvent,
   getSingleEvent,
   getAllEvents,
   createEvent,

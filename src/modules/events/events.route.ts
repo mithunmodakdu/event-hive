@@ -13,6 +13,12 @@ router.patch(
   eventsController.updateEvent
 );
 
+router.delete(
+  "/:id",
+  checkAuth(EUserRole.organizer),
+  eventsController.deleteEvent
+);
+
 router.get(
   "/:id",
   eventsController.getSingleEvent
