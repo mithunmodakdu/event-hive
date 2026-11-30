@@ -2,6 +2,83 @@ import { pool } from "../../config/db";
 import { AppError } from "../../utils/AppError";
 import { IEvent } from "./events.interface";
 
+const updateEvent = async (eventId: string, userId: number, payload: Partial<IEvent> ) => {
+  
+  if(!/^\d+$/.test(eventId) || Number(eventId) <= 0){
+    throw new AppError(400, "Invalid event Id")
+  }
+
+  const event = await pool.query(
+    `
+    SELECT * FROM events
+    WHERE events.id = $1
+    `,
+    [eventId],
+  );
+
+  if(event.rowCount === 0){
+    throw new AppError(404, "Event Not Found")
+  }
+
+  const {id, total_seats, available_seats, organizer_id} = event.rows[0];
+
+  if(organizer_id !== userId){
+    throw new AppError(403, "You are not the owner of the event. You are forbidden to update it")
+  }
+
+  if(!payload){
+    throw new AppError(400, "There is nothing to update");
+  }
+
+  const fields = Object.keys(payload);
+
+  if(fields.length === 0){
+     throw new AppError(400, "At least one field is required");
+  }
+
+  const allowedFields = [
+      "title",
+      "description",
+      "category",
+      "date",
+      "location",
+      "total_seats",
+      "price"
+  ];
+
+  const invalidFields = fields.filter((field) => !allowedFields.includes(field));
+  
+  if(invalidFields.length > 0){
+    throw new AppError(400, "Invalid update fields")
+  }
+  console.log(id)
+
+  if(payload.total_seats !== undefined){
+    const soldResult = await pool.query(
+      `
+      SELECT *
+      FROM bookings
+      WHERE event_id = $1 
+      AND status = 'confirmed'
+      `, [id]
+    ) 
+    console.log(soldResult.rows[0])
+  }
+
+ 
+ 
+
+
+
+  
+
+
+
+
+
+  return event.rows[0];
+};
+
 const getSingleEvent = async (eventId: string) => {
   
   if(!/^\d+$/.test(eventId) || Number(eventId) <= 0){
@@ -92,6 +169,7 @@ const createEvent = async (payload: IEvent) => {
 };
 
 export const eventsService = {
+  updateEvent,
   getSingleEvent,
   getAllEvents,
   createEvent,

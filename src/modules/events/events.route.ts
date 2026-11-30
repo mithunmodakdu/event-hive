@@ -7,6 +7,12 @@ import { validateRequest } from "../../middleware/error.middleware";
 
 const router = Router();
 
+router.patch(
+  "/:id",
+  checkAuth(EUserRole.organizer),
+  eventsController.updateEvent
+);
+
 router.get(
   "/:id",
   eventsController.getSingleEvent
