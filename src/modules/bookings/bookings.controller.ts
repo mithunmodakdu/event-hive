@@ -2,6 +2,24 @@ import { NextFunction, Request, Response } from "express";
 import { bookingsService } from "./bookings.service";
 import sendResponse from "../../utils/sendResponse";
 
+const cancelBooking = async(req: Request, res: Response, next: NextFunction) => {
+  try {
+    const userId = req.user?.id;
+    const bookingId = req.params.id;
+
+    const result = await bookingsService.cancelBooking(bookingId as string, userId);
+
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Booking cancelled successfully",
+      data: result
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
 const getUserBookings = async(req: Request, res: Response, next: NextFunction) => {
   try {
     const userId = req.user?.id;
@@ -18,6 +36,7 @@ const getUserBookings = async(req: Request, res: Response, next: NextFunction) =
     next(error)
   }
 }
+
 const bookEventTickets = async(req: Request, res: Response, next: NextFunction) => {
   try {
     const userId = req.user?.id;
@@ -36,6 +55,7 @@ const bookEventTickets = async(req: Request, res: Response, next: NextFunction) 
 }
 
 export const bookingsController = {
+  cancelBooking,
   getUserBookings,
   bookEventTickets
 }

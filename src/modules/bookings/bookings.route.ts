@@ -5,6 +5,12 @@ import { EUserRole } from "../auth/auth.interface";
 
 const router = Router();
 
+router.patch(
+  "/:id/cancel",
+  checkAuth(EUserRole.attendee, EUserRole.organizer),
+  bookingsController.cancelBooking
+)
+
 router.get(
   "/",
   checkAuth(EUserRole.attendee, EUserRole.organizer),
