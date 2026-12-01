@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { eventsController } from "./events.controller";
 import { EUserRole } from "../auth/auth.interface";
-import { createEventZodSchema } from "./events.validation";
+import { createEventZodSchema, updateEventZodSchema } from "./events.validation";
 import checkAuth from "../../middleware/auth.middleware";
 import { validateRequest } from "../../middleware/error.middleware";
 
@@ -10,6 +10,7 @@ const router = Router();
 router.patch(
   "/:id",
   checkAuth(EUserRole.organizer),
+  validateRequest(updateEventZodSchema),
   eventsController.updateEvent
 );
 
