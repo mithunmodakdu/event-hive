@@ -22,7 +22,8 @@ export const globalErrorHandler = (
     );
 
     statusCode = 400;
-    ((message = "Zod Validation Error"), (error = errorSources));
+    message = "Zod Validation Error";
+    error = errorSources;
   } else if (error.code === "23505") {
     statusCode = 409;
     message = "Duplicate value. This email already registered";
