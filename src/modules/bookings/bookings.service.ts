@@ -113,6 +113,12 @@ const bookEventTickets = async (userId: number, payload: IBookingPayload) => {
     [id, userId, tickets_booked, total_price, "confirmed"],
   );
 
+  const new_available_tickets = available_seats - tickets_booked;
+
+  await pool.query(
+    `UPDATE events SET available_seats = $1 WHERE id = $2`, [new_available_tickets, id]
+  )
+
   return booking.rows[0];
 };
 
