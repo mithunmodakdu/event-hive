@@ -13,7 +13,7 @@ const checkAuth = (...userRoles: EUserRole[]) => {
         req.headers.authorization?.split(" ")[1] || req.headers.authorization;
 
       if (!accessToken) {
-        throw new AppError(401, "You are not logged in. Please log in.");
+        throw new AppError(401, "Missing, malformed, expired or invalid token");
       }
 
       const decodedToken = verifyToken(

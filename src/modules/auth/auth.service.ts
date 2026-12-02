@@ -7,6 +7,15 @@ import bcrypt from "bcryptjs";
 
 const signUp = async(payload: IUser) => {
   const {name, email, password, role} = payload;
+  
+  const existedUser = await pool.query(
+    `SELECT * FROM users WHERE email = $1`, [email]
+  )
+
+  if(existedUser.rowCount !== 0){
+    throw new AppError(409, "User with this email already exists.")
+  }
+
   const hashedPassword = await bcrypt.hash(password, envConfig.salt_round);
 
   const result = await pool.query(`
