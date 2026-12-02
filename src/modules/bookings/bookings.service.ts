@@ -53,7 +53,7 @@ const cancelBooking = async (bookingId: string, userId: string) => {
 
   await pool.query(
     `UPDATE events 
-    SET available_seats = $1 
+    SET available_seats = $1, 
     updated_at = NOW()
     WHERE id = $2`,
     [new_available_seats, event.id],
@@ -131,7 +131,7 @@ const bookEventTickets = async (userId: number, payload: IBookingPayload) => {
 
   await pool.query(
     `UPDATE events 
-    SET available_seats = $1 
+    SET available_seats = $1, 
         updated_at = NOW()
     WHERE id = $2`,
     [new_available_tickets, id],

@@ -6,7 +6,7 @@ Event Hive is a backend platform for event management and ticket booking. It has
 ## Project Links
 
 - **GitHub Repository:** <https://github.com/mithunmodakdu/event-hive>
-- **Live Deployment:** <>
+- **Live Deployment:** <https://event-hive-sigma-teal.vercel.app>
 - **Interview Video:** <https://drive.google.com/file/d/15THeXf2TRI-pfqjFvgvoBRUYkPa4HPWO/view?usp=sharing>
 
 ## Technology Stack
